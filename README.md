@@ -22,6 +22,30 @@ Scraper de leads via Google Maps com análise de qualidade de site. Útil pra pr
 
 Maior prioridade = melhor lead pra abordar oferecendo desenvolvimento de site.
 
+### Como cada bucket é detectado
+
+**`SEM_SITE`** — campo "site" vazio no perfil do Google Maps.
+
+**`LINK_SOCIAL`** — domínio do site bate com:
+- Redes sociais: `instagram.com`, `wa.me`, `whatsapp.com`, `api.whatsapp.com`, `facebook.com`, `linktr.ee`, `linkedin.com`, `beacons.ai`.
+- Plataformas amadoras / no-code: `sites.google.com`, `business.site`, `negocio.site`, `wixsite.com` (Wix gratuito), `webnode.com.br`, `site123.me`, `lovable.app`, `vitrinevirtual.net`.
+
+**`DOMINIO_PARKADO`** — HTML contém frases tipo `"this domain is for sale"`, `"buy this domain"`, `"hugedomains"`, `"sedo.com"`, `"este domínio está à venda"`.
+
+**`SITE_QUEBRADO`** — HTTP ≥400 (após fallback Chrome UA → Googlebot UA → cloudscraper), `ConnectionError`, `SSLError`, `ReadTimeout`.
+
+**`SITE_RUIM`** — site abre, mas tem **≥2 sinais de baixa qualidade**:
+- `sem HTTPS` — URL final não é `https://`
+- `nao responsivo` — HTML não tem `<meta name="viewport">`
+- `pagina muito pequena` — corpo da resposta < 30 KB (provavelmente página única, sem conteúdo real)
+- `template generico` — HTML cita `wix.com`, `webnode` ou `site123` (template no domínio próprio)
+- `layout antigo (tabelas)` — usa `<table>` para layout e tem menos de 20 `<div>` no total
+- `site antigo (~ano)` — copyright extraído do HTML OU primeiro snapshot na Wayback Machine < 2020
+
+**`SITE_OK`** — resto. Pode ter até 1 issue (ex: só "sem HTTPS") e ainda cair aqui. O campo `motivo` lista quais issues foram encontradas.
+
+> Anos no copyright vindos de `new Date().getFullYear()` (data dinâmica) são filtrados — o ano corrente é ignorado pra evitar falso positivo de "site novo".
+
 ## Setup
 
 ```bash
