@@ -12,6 +12,13 @@ Scraper de contabilidades no Google Maps + análise de qualidade do site, gera C
 - requests + cloudscraper (fallback Cloudflare) — análise dos sites
 - ThreadPoolExecutor — análise em paralelo
 
+## Setup
+
+```bash
+pip install -r requirements.txt
+playwright install chromium
+```
+
 ## Comandos
 
 ```bash
