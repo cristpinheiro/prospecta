@@ -45,7 +45,7 @@ Flags: `--max N` (default 200), `--min-rating 3.5`, `--headless`, `--no-cache`.
 - **Fallback HTTP em 3 etapas**: Chrome UA → Googlebot UA → cloudscraper. Cloudflare bloqueia muito sem isso.
 - **Dedup por 3 chaves**: nome OR (telefone+site) OR (telefone+endereço). A última pega leads sem site mas mesma empresa com nomes diferentes no Maps.
 - **Cache em `.cache/<slug>.json`** com TTL 30 dias. `wa_numero` e `ig_link` são sempre recalculados (não vêm do cache).
-- **Rating extraído do texto do card** via regex `(\d[,.]\d)\s*\(\s*([\d.]+)\s*\)` — padrão `4,8(123)` que o Maps renderiza inline.
+- **Rating e reviews vêm de fontes diferentes**: `rating` é a 2ª linha do `innerText` do `<div role="article">` pai do card (padrão `\n5,0\n`). `reviews` é extraído do `innerText` do panel após o click — padrão `5,0\n(198)` (parênteses logo após o rating). O Maps removeu a contagem inline `4,8(123)` do card preview.
 
 ## Privacidade
 

@@ -287,25 +287,19 @@ async def scrape_maps(query: str, max_results: int, headless: bool) -> list[Lead
                 lead = Lead()
                 lead.nome = (await card.get_attribute("aria-label")) or ""
 
-                # Rating + reviews: o card renderiza como "4,8(123)" no texto
-                card_text = (await card.text_content()) or ""
-                m = re.search(r"(\d[,\.]\d)\s*\(\s*([\d.]+)\s*\)", card_text)
-                if m:
-                    lead.rating = m.group(1).replace(",", ".")
-                    lead.reviews = m.group(2).replace(".", "")
-                else:
-                    # Fallback: aria-label de span com "estrela"
-                    star = card.locator('span[aria-label*="estrela" i], span[aria-label*="star" i]').first
-                    if await star.count() > 0:
-                        aria = await star.get_attribute("aria-label") or ""
-                        mr = re.search(r"(\d[,\.]\d)", aria)
-                        if mr:
-                            lead.rating = mr.group(1).replace(",", ".")
-                        mn = re.search(r"([\d.]+)\s*(?:avalia|review)", aria, re.I)
-                        if mn:
-                            lead.reviews = mn.group(1).replace(".", "")
+                # Rating: 2a linha do innerText do card pai (ex: "Nome\n5,0\n...")
+                parent_text = await card.evaluate("el => el.parentElement && el.parentElement.innerText") or ""
+                mr = re.search(r"\n\s*(\d[,\.]\d)\s*\n", parent_text)
+                if mr:
+                    lead.rating = mr.group(1).replace(",", ".")
 
                 panel = page.locator('div[role="main"]').last
+
+                # Reviews: panel mostra "X,Y\n(123)" logo apos o rating
+                panel_text = (await panel.inner_text()) or ""
+                mn = re.search(r"\d[,\.]\d\s*\n?\s*\(\s*([\d.,]+)\s*\)", panel_text)
+                if mn:
+                    lead.reviews = re.sub(r"[.,\s]", "", mn.group(1))
 
                 addr = panel.locator('button[data-item-id="address"]')
                 if await addr.count() > 0:
